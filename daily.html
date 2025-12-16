@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Offers</title>
+    <style>
+        /* CSS untuk Styling Umum Halaman */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #fdf6f0;
+            color: #e99bc8;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* CSS untuk Navigasi */
+        nav {
+            background-color: #FFB3C1;
+            padding: 15px 0;
+            text-align: center;
+        }
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        nav a:hover {
+            color: #d7ccc8;
+        }
+        nav a.active {
+            color: #151514; /* Warna oranye lembut untuk halaman aktif */
+        }
+
+        /* CSS untuk Konten Galeri */
+        .gallery-container {
+            padding: 40px 20px;
+        }
+        .gallery-container h1 {
+            text-align: center;
+            color: #FFB3C1;
+            margin-bottom: 40px;
+        }
+        
+        /* Grid Layout untuk Galeri */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Style untuk setiap item di galeri */
+        .gallery-item {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover; /* Memastikan gambar memenuhi area tanpa distorsi */
+            display: block;
+        }
+        .gallery-item p {
+            padding: 15px;
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Navigasi -->
+    <nav>
+        <a href="daily-offers.html" class="active">DAILY OFFERS</a>
+    </nav>
+
+    <!-- Konten Galeri -->
+    <div class="gallery-container">
+        <h1>DAILY OFFERS</h1>
+        
+        <div class="gallery-grid">
+            <!-- Penawaran 1 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/736x/04/b2/88/04b288ffeaeab993c37464ff8a3721fb.jpg" alt="Penawaran Kue Coklat">
+                <p>Chocolate Lava Cake</p>
+            </div>
+
+            <!-- Penawaran 2 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/1200x/0b/49/6e/0b496e0f4c044189940f32033bba64fc.jpg" alt="Penawaran Kue Tart Buah">
+                <p>Fresh Fruit Tart</p>
+            </div>
+
+            <!-- Penawaran 3 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/1200x/82/46/3b/82463b34bd26edf8196c46f10b2260ea.jpg" alt="Penawaran Kue Box">
+                <p>Promo Cake Box</p>
+            </div>
+
+            <!-- Penawaran 4 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/1200x/1a/eb/60/1aeb60fcdb688dab7c615771d5fd73d8.jpg" alt="Penawaran Cheesecake">
+                <p>New York Cheesecake</p>
+            </div>
+
+            <!-- Penawaran 5 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/1200x/36/bf/3b/36bf3bb7a4237d79bbe7ebc16e637e07.jpg" alt="Penawaran Croissant">
+                <p>Freshly Baked Croissant</p>
+            </div>
+
+            <!-- Penawaran 6 -->
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/1200x/61/07/89/6107897d917992a41f5efece6bf658fa.jpg" alt="Penawaran Donat">
+                <p>Colorful Donuts Box</p>
+            </div>
+        </div>
+    </div>
+    <center>
+     <a href="index.html">kembali</a>
+    </center>
+
+</body>
+</html>

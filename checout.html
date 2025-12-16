@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Toko Roti & Kue Mama</title>
+    <link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+    <h1>Checkout</h1>
+
+    <div class="checkout-container">
+        <!-- Ringkasan Pesanan -->
+        <div class="order-summary">
+            <h2>Ringkasan Pesanan</h2>
+            <a href="transactions.html"></a>
+            <div id="cartItemsContainer">
+                <!-- Item keranjang akan dimuat di sini oleh JavaScript -->
+            </div>
+            <div id="emptyCartMessage" style="display: none;">
+                Keranjang belanja Anda kosong. Silakan tambahkan produk terlebih dahulu.
+            </div>
+            <div class="summary-totals">
+                <div class="row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="row">
+                    <span>Ongkos Kirim:</span>
+                    <span id="shipping">Rp 0</span>
+                </div>
+                <div class="row total">
+                    <span>Total:</span>
+                    <span id="total">Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulir Checkout -->
+        <div class="checkout-form">
+            <h2>Informasi Pembeli & Pengiriman</h2>
+            <form id="checkoutForm">
+                <fieldset>
+                    <legend>Data Diri</legend>
+                    <div class="form-group">
+                        <label for="buyerName">Nama Lengkap *</label>
+                        <input type="text" id="buyerName" name="buyerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buyerEmail">Email *</label>
+                        <input type="email" id="buyerEmail" name="buyerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buyerPhone">No. Telepon *</label>
+                        <input type="tel" id="buyerPhone" name="buyerPhone" required>
+                    </div>
+                </fieldset>
+
+                <fieldset style="margin-top: 20px;">
+                    <legend>Alamat Pengiriman</legend>
+                    <div class="form-group">
+                        <label for="address">Alamat Lengkap *</label>
+                        <textarea id="address" name="address" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="city">Kota *</label>
+                        <input type="text" id="city" name="city" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="postalCode">Kode Pos *</label>
+                        <input type="text" id="postalCode" name="postalCode" required>
+                    </div>
+                </fieldset>
+                
+                <fieldset style="margin-top: 20px;">
+                    <legend>Metode Pembayaran</legend>
+                    <div class="payment-options">
+                        <div class="payment-option">
+                            <label for="cod">
+                                <input type="radio" id="cod" name="paymentMethod" value="COD" checked>
+                                Bayar di Tempat (COD)
+                            </label>
+                        </div>
+                        <div class="payment-option">
+                            <label for="transfer">
+                                <input type="radio" id="transfer" name="paymentMethod" value="Transfer">
+                                Transfer Bank
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="checkout-actions">
+                    <a href="index.html" class="btn btn-secondary">← Kembali ke Beranda</a>
+                    <button type="submit" class="btn btn-primary btn-block">Bayar Sekarang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi utilitas untuk format Rupiah
+        function formatRupiah(n) {
+            return 'Rp ' + Number(n).toLocaleString('id-ID');
+        }
+
+        // Muat data keranjang dari localStorage
+        function loadCart() {
+            try {
+                const raw = localStorage.getItem('cart');
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Gagal memuat keranjang:', e);
+                return [];
+            }
+        }
+
+        // Render item keranjang ke halaman
+        function renderCart() {
+            const cart = loadCart();
+            const container = document.getElementById('cartItemsContainer');
+            const emptyMessage = document.getElementById('emptyCartMessage');
+            const subtotalEl = document.getElementById('subtotal');
+            const shippingEl = document.getElementById('shipping'); // Misal ongkir flat
+            const totalEl = document.getElementById('total');
+
+            container.innerHTML = ''; // Kosongkan dulu
+
+            if (cart.length === 0) {
+                container.style.display = 'none';
+                emptyMessage.style.display = 'block';
+                subtotalEl.textContent = formatRupiah(0);
+                totalEl.textContent = formatRupiah(0);
+                // Non-aktifkan tombol bayar
+                document.querySelector('button[type="submit"]').disabled = true;
+                return;
+            }
+
+            container.style.display = 'block';
+            emptyMessage.style.display = 'none';
+            document.querySelector('button[type="submit"]').disabled = false;
+
+            let subtotal = 0;
+            cart.forEach(item => {
+                const itemTotal = item.unitPrice * item.quantity;
+                subtotal += itemTotal;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <div class="cart-item-details">
+                        <h4>${item.nama}</h4>
+                        <p>${item.variant || 'Standar'} x ${item.quantity}</p>
+                    </div>
+                    <div class="cart-item-price">
+                        <div class="price">${formatRupiah(itemTotal)}</div>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            // Update total
+            const shippingCost = 15000; // Contoh ongkir flat
+            subtotalEl.textContent = formatRupiah(subtotal);
+            shippingEl.textContent = formatRupiah(shippingCost);
+            totalEl.textContent = formatRupiah(subtotal + shippingCost);
+        }
+
+        // Simpan transaksi ke localStorage
+        function saveTransaction(orderDetails) {
+            try {
+                const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+                const newTransaction = {
+                    type: 'sale',
+                    timestamp: new Date().toISOString(),
+                    sale: orderDetails
+                };
+                transactions.push(newTransaction);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+            } catch (e) {
+                console.error('Gagal menyimpan transaksi:', e);
+            }
+        }
+
+        // Handle submit form
+        document.getElementById('checkoutForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const cart = loadCart();
+            if (cart.length === 0) {
+                alert('Keranjang Anda kosong. Tidak dapat melakukan checkout.');
+                return;
+            }
+
+            // 1. Kumpulkan data dari form
+            const buyerInfo = {
+                name: document.getElementById('buyerName').value,
+                email: document.getElementById('buyerEmail').value,
+                phone: document.getElementById('buyerPhone').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                postalCode: document.getElementById('postalCode').value,
+                paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value
+            };
+
+            // 2. Hitung total
+            let subtotal = 0;
+            cart.forEach(item => subtotal += item.unitPrice * item.quantity);
+            const shippingCost = 15000;
+            const totalAmount = subtotal + shippingCost;
+
+            // 3. Buat objek pesanan
+            const orderDetails = {
+                saleId: 'SALE-' + Date.now(), // ID unik sederhana
+                buyer: buyerInfo,
+                items: cart,
+                subtotal: subtotal,
+                shipping: shippingCost,
+                total: totalAmount
+            };
+
+            // 4. Simpan transaksi
+            saveTransaction(orderDetails);
+
+            // 5. Kosongkan keranjang
+            localStorage.removeItem('cart');
+
+            // 6. Tampilkan pesan sukses dan redirect
+            alert('Terima kasih! Pesanan Anda telah berhasil dibuat. ID Pesanan: ' + orderDetails.saleId);
+            
+            // Redirect ke halaman riwayat transaksi agar user bisa melihat pesanannya
+            window.location.href = 'transaksi.html';
+        });
+
+        // Inisialisasi halaman
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+    <script src="checkout_pesanan.js"></script>
+    <script src="checkout.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

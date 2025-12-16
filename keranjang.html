@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja - Toko Roti & Kue Mama</title>
+    <link rel="stylesheet" href="keranjang.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap">
+</head>
+<body>
+
+    <!-- Header yang Sama dengan Halaman Utama -->
+    <header class="main-header">
+        <div class="top-bar">
+            <div class="logo-img">
+                <a href="index.html"><img src="logo.png" alt="Toko Roti dan Kue Mama" class="header-logo"></a>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">HOME</a> 
+                <a href="index.html#product-categories">PAGES</a>
+                <a href="index.html#shop">SHOP</a>
+                <a href="index.html#blog">BLOG</a>
+            </nav>
+            <div class="nav-icons">
+                <!-- Link ke keranjang -->
+                <a href="keranjang.html" style="color: inherit;"><i class="fas fa-shopping-bag"></i></a>
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="cart-container">
+        <section class="cart-items" id="cart-items-container">
+            <!-- Item keranjang akan dimuat di sini oleh JavaScript -->
+            <div class="empty-cart-message" id="empty-cart-message">
+                <i class="fas fa-shopping-basket"></i>
+                <p>Keranjang belanja Anda kosong.</p>
+            </div>
+        </section>
+
+        <aside class="cart-summary">
+            <h2>Ringkasan Belanja</h2>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">Rp 0</span>
+            </div>
+            <div class="summary-row">
+                <span>Ongkos Kirim</span>
+                <span>Dihitung saat checkout</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="cart-total">Rp 0</span>
+            </div>
+            <a href="checout.html" class="btn-checkout">PROSES KE CHECKOUT</a>
+        </aside>
+    </main>
+
+    <footer class="main-footer">
+        <div class="social-links">
+            <a href="https://www.facebook.com/laila.muliani.9" target="_blank"><i class="fab fa-facebook-f"></i></a>
+            <a href="URL_AKUN_TWITTER_ANDA" target="_blank"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.instagram.com/le._____laaaaaaaa28/" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://id.pinterest.com/laylamulyani700/" target="_blank"><i class="fab fa-pinterest-p"></i></a>
+        </div>        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width,initial-scale=1" />
+            <title>Struk / Hasil Checkout - Pastel Heaven</title>
+            <style>
+                body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Poppins,Arial;margin:20px;color:#222}
+                .container{max-width:900px;margin:0 auto;background:#fff;padding:20px;border:1px solid #e6e6e6;border-radius:6px}
+                h1{margin:0 0 12px;font-size:20px}
+                .meta{margin-bottom:16px;color:#555}
+                table{width:100%;border-collapse:collapse;margin-top:12px}
+                th,td{padding:8px 6px;border-bottom:1px solid #eee;text-align:left}
+                th{background:#fafafa}
+                .right{text-align:right}
+                .total-row{font-weight:700}
+                .actions{margin-top:18px;display:flex;gap:8px}
+                .btn{display:inline-block;padding:10px 14px;border-radius:4px;text-decoration:none;color:#fff;background:#007bff;border:none;cursor:pointer}
+                .btn.secondary{background:#28a745}
+                .empty{padding:24px;text-align:center;color:#777}
+            </style>
+        </head>
+        <body>
+            <div class="container" id="receipt-root">
+                <h1>Struk Pembayaran</h1>
+                <div id="content"></div>
+                <div class="actions" id="actions" style="display:none">
+                    <button class="btn" id="print-btn">Cetak / Print</button>
+                    <a class="btn secondary" href="index.html">Kembali ke Beranda</a>
+                </div>
+            </div>
+        
+            <script>
+                (function(){
+                    function plainRp(v){
+                        const n = Number(v) || 0;
+                        return 'Rp ' + Math.round(n);
+                    }
+        
+                    const params = new URLSearchParams(window.location.search);
+                    const receiptId = params.get('receipt');
+                    const raw = localStorage.getItem('transactions') || '[]';
+                    let txns = [];
+                    try{ txns = JSON.parse(raw); } catch(e){ txns = []; }
+        
+                    // find sale by saleId or fallback to latest sale
+                    let tx = null;
+                    if (receiptId) {
+                        tx = txns.find(t => t.type === 'sale' && t.sale && t.sale.saleId === receiptId);
+                    }
+                    if (!tx) {
+                        // pick last sale-type transaction
+                        for (let i = txns.length - 1; i >= 0; i--) {
+                            if (txns[i].type === 'sale' && txns[i].sale) { tx = txns[i]; break; }
+                        }
+                    }
+        
+                    const root = document.getElementById('content');
+                    const actions = document.getElementById('actions');
+        
+                    if (!tx || !tx.sale) {
+                        root.innerHTML = '<div class="empty">Tidak ada data transaksi untuk ditampilkan.</div>';
+                        actions.style.display = 'none';
+                        return;
+                    }
+        
+                    const sale = tx.sale;
+                    const buyer = sale.buyer || {};
+                    const time = sale.timestamp ? new Date(sale.timestamp).toLocaleString() : '';
+        
+                    // build items table
+                    let rows = '';
+                    let calcTotal = 0;
+                    (sale.items || []).forEach((it, idx) => {
+                        const name = it.nama || it.productName || ('Item ' + (idx+1));
+                        const qty = Number(it.quantity || 0);
+                        const unit = Number(it.unitPrice || it.harga || 0);
+                        const line = unit * qty;
+                        calcTotal += line;
+                        rows += '<tr>' +
+                                '<td>' + (idx+1) + '. ' + name + (it.variant ? (' <small>('+it.variant+')</small>') : '') + '</td>' +
+                                '<td class="right">' + plainRp(unit) + '</td>' +
+                                '<td class="right">' + qty + '</td>' +
+                                '<td class="right">' + plainRp(line) + '</td>' +
+                                '</tr>';
+                    });
+        
+                    // render
+                    root.innerHTML = [
+                        '<div class="meta"><strong>ID Struk:</strong> ' + (sale.saleId || '') + '<br>',
+                        '<strong>Pembeli:</strong> ' + (buyer.name || 'Guest') + ' &nbsp; <strong>Telp:</strong> ' + (buyer.phone || '-') + '<br>',
+                        '<strong>Waktu:</strong> ' + time + '</div>',
+                        '<table>',
+                        '<thead><tr><th>Item</th><th class="right">Harga Satuan</th><th class="right">Qty</th><th class="right">Subtotal</th></tr></thead>',
+                        '<tbody>' + rows + '</tbody>',
+                        '<tfoot>',
+                        '<tr class="total-row"><td colspan="3" class="right">Subtotal</td><td class="right">' + plainRp(calcTotal) + '</td></tr>',
+                        // shipping or discounts can be added here
+                        '<tr class="total-row"><td colspan="3" class="right">Total</td><td class="right">' + plainRp(calcTotal) + '</td></tr>',
+                        '</tfoot>',
+                        '</table>',
+                        '<p style="margin-top:12px;color:#555"><em>Terima kasih telah berbelanja di Pastel Heaven.</em></p>'
+                    ].join('');
+        
+                    actions.style.display = 'flex';
+        
+                    document.getElementById('print-btn').addEventListener('click', function(){ window.print(); });
+                })();
+            </script>
+        </body>
+        </html>
+        <p>&copy; 2025 Pastel Heaven. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartSubtotalElement = document.getElementById('cart-subtotal');
+            const cartTotalElement = document.getElementById('cart-total');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const urlParams = new URLSearchParams(window.location.search);
+            const isCheckoutFlow = urlParams.get('checkout') === '1';
+
+            // Fungsi untuk memformat angka ke format Rupiah
+            function formatRupiah(amount) {
+                return 'Rp ' + Number(amount).toLocaleString('id-ID');
+            }
+
+            // Ambil cart dari localStorage (mendukung dua key untuk kompatibilitas)
+            function loadCart() {
+                const c1 = JSON.parse(localStorage.getItem('cart') || 'null');
+                const c2 = JSON.parse(localStorage.getItem('shoppingCart') || 'null');
+                if (Array.isArray(c1)) return c1;
+                if (Array.isArray(c2)) return c2.map(it => ({
+                    id: it.productId || it.id,
+                    nama: it.productName || it.name || it.nama,
+                    gambar: it.gambar || it.image || it.img,
+                    harga: it.harga || it.price || it.unitPrice || 0,
+                    hargaDiskon: it.hargaDiskon || it.harga || it.price || 0,
+                    variant: it.variant || null,
+                    quantity: it.quantity || it.qty || 1
+                }));
+                return [];
+            }
+
+            function saveCartKey(cart) {
+                // Save to our canonical key and also keep legacy key for compatibility
+                localStorage.setItem('cart', JSON.stringify(cart));
+                // convert to legacy shoppingCart shape
+                const legacy = cart.map(it => ({
+                    id: it.id,
+                    productId: it.id,
+                    name: it.nama || it.name,
+                    productName: it.nama || it.name,
+                    image: it.gambar || it.image,
+                    price: it.hargaDiskon || it.harga || it.price,
+                    quantity: it.quantity
+                }));
+                localStorage.setItem('shoppingCart', JSON.stringify(legacy));
+            }
+
+            // Render cart
+            function renderCart() {
+                const cart = loadCart();
+                cartItemsContainer.innerHTML = '';
+
+                if (!cart || cart.length === 0) {
+                    cartItemsContainer.appendChild(emptyCartMessage);
+                    emptyCartMessage.style.display = 'block';
+                    cartSubtotalElement.textContent = formatRupiah(0);
+                    cartTotalElement.textContent = formatRupiah(0);
+                    return;
+                }
+
+                emptyCartMessage.style.display = 'none';
+                let total = 0;
+
+                cart.forEach(item => {
+                    const price = Number(item.hargaDiskon || item.harga || item.price || 0);
+                    const qty = Number(item.quantity || 0);
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('cart-item');
+                    itemElement.innerHTML = `
+                        <img src="${item.gambar || 'images/placeholder.png'}" alt="${item.nama}">
+                        <div class="item-details">
+                            <h3>${item.nama}</h3>
+                            <p>Varian: ${item.variant || '-'}</p>
+                        </div>
+                        <div class="item-actions">
+                            <div class="quantity-control">
+                                <button class="dec-btn">-</button>
+                                <input type="text" value="${qty}" readonly class="qty-input">
+                                <button class="inc-btn">+</button>
+                            </div>
+                            <p class="item-price">${formatRupiah(price * qty)}</p>
+                            <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    `;
+                    // Attach handlers
+                    const decBtn = itemElement.querySelector('.dec-btn');
+                    const incBtn = itemElement.querySelector('.inc-btn');
+                    const removeBtn = itemElement.querySelector('.remove-item');
+                    decBtn.addEventListener('click', () => updateQuantity(item.id, -1));
+                    incBtn.addEventListener('click', () => updateQuantity(item.id, 1));
+                    removeBtn.addEventListener('click', () => removeItem(item.id, item.variant));
+
+                    cartItemsContainer.appendChild(itemElement);
+                    total += price * qty;
+                });
+
+                cartSubtotalElement.textContent = formatRupiah(total);
+                cartTotalElement.textContent = formatRupiah(total);
+
+                // If checkout flow, show checkout form in aside
+                if (isCheckoutFlow) {
+                    showCheckoutForm(total);
+                }
+            }
+
+            // Update quantity by id+variant
+            function updateQuantity(id, change, variant) {
+                const cart = loadCart();
+                const idx = cart.findIndex(it => it.id == id && (variant == null || it.variant == variant));
+                if (idx > -1) {
+                    cart[idx].quantity = Math.max(0, (Number(cart[idx].quantity) || 0) + change);
+                    if (cart[idx].quantity === 0) cart.splice(idx, 1);
+                    saveCartKey(cart);
+                    renderCart();
+                }
+            }
+
+            // Remove item
+            function removeItem(id, variant) {
+                let cart = loadCart();
+                cart = cart.filter(it => !(it.id == id && (variant == null || it.variant == variant)));
+                saveCartKey(cart);
+                renderCart();
+            }
+
+            // Expose for buttons created in HTML (not used now)
+            window.updateQuantity = updateQuantity;
+            window.removeItem = removeItem;
+
+            // Checkout form UI and handling
+            function showCheckoutForm(subtotal) {
+                const aside = document.querySelector('.cart-summary');
+                aside.innerHTML = `
+                    <h2>Checkout</h2>
+                    <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">${formatRupiah(subtotal)}</span></div>
+                    <div class="summary-row"><span>Ongkos Kirim</span><span>Dihitung nanti</span></div>
+                    <div class="summary-row total"><span>Total</span><span id="cart-total">${formatRupiah(subtotal)}</span></div>
+                    <h3>Informasi Pembeli</h3>
+                    <input type="text" id="buyer-name" placeholder="Nama Pembeli" style="width:100%;padding:8px;margin-bottom:8px;">
+                    <input type="text" id="buyer-phone" placeholder="No. Telp" style="width:100%;padding:8px;margin-bottom:8px;">
+                    <button id="confirm-sale" class="btn-checkout">Konfirmasi Penjualan</button>
+                `;
+
+                document.getElementById('confirm-sale').addEventListener('click', processSale);
+            }
+
+            // Process sale: record sale transaction, reduce stock (if possible), clear cart
+            function processSale() {
+                const cart = loadCart();
+                if (!cart || cart.length === 0) {
+                    alert('Keranjang kosong. Tidak ada yang dijual.');
+                    return;
+                }
+                const buyerName = document.getElementById('buyer-name').value.trim();
+                const buyerPhone = document.getElementById('buyer-phone').value.trim();
+                if (!buyerName) { alert('Masukkan nama pembeli.'); return; }
+
+                // Build sale record
+                const subtotal = cart.reduce((s, it) => s + (Number(it.hargaDiskon || it.harga || it.price || 0) * Number(it.quantity || 0)), 0);
+                const sale = {
+                    saleId: 'sale-' + Date.now(),
+                    items: cart.map(it => ({
+                        productId: it.id,
+                        nama: it.nama,
+                        variant: it.variant || null,
+                        unitPrice: Number(it.hargaDiskon || it.harga || 0),
+                        quantity: Number(it.quantity || 0)
+                    })),
+                    subtotal: subtotal,
+                    buyer: { name: buyerName, phone: buyerPhone },
+                    timestamp: new Date().toISOString()
+                };
+
+                // Save sale to transactions/sales
+                try {
+                    const txnsRaw = localStorage.getItem('transactions');
+                    const txns = txnsRaw ? JSON.parse(txnsRaw) : [];
+                    txns.push({
+                        transactionId: Date.now(),
+                        type: 'sale',
+                        sale: sale,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('transactions', JSON.stringify(txns));
+                } catch (e) {
+                    console.error('Gagal menyimpan transaksi penjualan', e);
+                }
+
+                // Reduce stock in localStorage-backed product list if exists
+                try {
+                    let produkList = JSON.parse(localStorage.getItem('daftarProduk')) || null;
+                    if (!produkList && window.daftarProduk) {
+                        // Create shallow copy from in-memory daftarProduk and store it so future changes persist
+                        produkList = window.daftarProduk.map(p => Object.assign({}, p));
+                    }
+                    if (produkList) {
+                        sale.items.forEach(si => {
+                            const p = produkList.find(pp => pp.id == si.productId);
+                            if (p) {
+                                p.stok = Math.max(0, (p.stok || 0) - si.quantity);
+                            }
+                        });
+                        localStorage.setItem('daftarProduk', JSON.stringify(produkList));
+                    }
+                } catch (e) {
+                    console.error('Gagal mengurangi stok produk', e);
+                }
+
+                // Clear cart (both keys)
+                localStorage.removeItem('cart');
+                localStorage.removeItem('shoppingCart');
+
+                // Show success and receipt
+                alert('Penjualan berhasil dicatat. Terima kasih!');
+                // Optionally redirect to receipt or orders page
+                window.location.href = 'keranjang.html?receipt=' + encodeURIComponent(sale.saleId);
+            }
+
+            // If ?receipt=ID show receipt detail
+            function showReceiptIfNeeded() {
+                const receiptId = urlParams.get('receipt');
+                if (!receiptId) return;
+                // Find transaction with saleId
+                const txns = JSON.parse(localStorage.getItem('transactions') || '[]');
+                const tx = txns.find(t => t.type === 'sale' && t.sale && t.sale.saleId === receiptId);
+                if (!tx) return;
+                // Overwrite main area with receipt
+                const main = document.querySelector('main.cart-container');
+                main.innerHTML = `<section style="padding:20px;"><h2>Struk Penjualan</h2><p>ID: ${tx.sale.saleId}</p><p>Nama: ${tx.sale.buyer.name}</p><p>Telp: ${tx.sale.buyer.phone}</p><h3>Items</h3></section>`;
+            }
+
+            // Initial render
+            renderCart();
+            showReceiptIfNeeded();
+        });
+    </script>
+    <script src="detail-script.js"></script>
+    <script src="script.js"></script>
+
+    
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* CSS untuk Halaman Detail Produk */
+.product-detail-container {
+    display: flex;
+    gap: 40px;
+    padding: 40px 5%;
+    max-width: 1200px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.product-detail-image {
+    flex: 1;
+}
+
+.product-detail-image img {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.product-detail-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.product-detail-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--primary-color, #8B4513); /* Gunakan variabel warna jika ada */
+}
+
+.product-detail-info .product-category {
+    color: #777;
+    font-size: 0.9rem;
+}
+
+.product-detail-info .product-price {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--secondary-color, #D2691E);
+}
+
+.product-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.product-options label {
+    font-weight: 600;
+}
+
+.product-options select,
+.product-options input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: 'Poppins', sans-serif;
+}
+
+#add-to-cart-btn {
+    padding: 15px 30px;
+    background-color: var(--primary-color, #8B4513);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    align-self: flex-start;
+    margin-top: 20px;
+}
+
+#add-to-cart-btn:hover:not(:disabled) {
+    background-color: var(--secondary-color, #D2691E);
+}
+
+#add-to-cart-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Responsif untuk layar kecil */
+@media (max-width: 768px) {
+    .product-detail-container {
+        flex-direction: column;
+        padding: 20px;
+    }
+}
+/* Styling Tombol Varian */
+.variant-btn {
+    padding: 8px 15px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+/* Style untuk Varian yang Terpilih */
+.variant-btn.selected {
+    border-color: var(--color-primary); /* #FFB3C1 */
+    background-color: var(--color-primary);
+    color: var(--color-text-light); /* Putih */
+    font-weight: 600;
+}
